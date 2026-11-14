@@ -2,12 +2,21 @@ const axios = require('axios');
 
 const BASE = 'https://api.openweathermap.org/data/2.5';
 
+// lat/lon came straight from the query string into the URL; validate and send as params
+const readCoords = (query) => {
+  const lat = Number(query.lat);
+  const lon = Number(query.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+};
+
 const getCurrentWeather = async (req, res) => {
   try {
-    const { lat, lon } = req.query;
+    const coords = readCoords(req.query);
+    if (!coords) return res.status(400).json({ error: 'Valid lat and lon are required' });
     const key = process.env.OPENWEATHER_API_KEY;
     if (!key) return res.status(500).json({ error: 'OPENWEATHER_API_KEY is not set in .env' });
-    const response = await axios.get(`${BASE}/weather?lat=${lat}&lon=${lon}&appid=${key}&units=metric`);
+    const response = await axios.get(`${BASE}/weather`, { params: { ...coords, appid: key, units: 'metric' }, timeout: 10000 });
     res.json(response.data);
   } catch (err) {
     console.error('Weather error:', err.message);
@@ -19,10 +28,11 @@ const getCurrentWeather = async (req, res) => {
 
 const getForecast = async (req, res) => {
   try {
-    const { lat, lon } = req.query;
+    const coords = readCoords(req.query);
+    if (!coords) return res.status(400).json({ error: 'Valid lat and lon are required' });
     const key = process.env.OPENWEATHER_API_KEY;
     if (!key) return res.status(500).json({ error: 'OPENWEATHER_API_KEY is not set in .env' });
-    const response = await axios.get(`${BASE}/forecast?lat=${lat}&lon=${lon}&appid=${key}&units=metric`);
+    const response = await axios.get(`${BASE}/forecast`, { params: { ...coords, appid: key, units: 'metric' }, timeout: 10000 });
     res.json(response.data);
   } catch (err) {
     console.error('Forecast error:', err.message);
