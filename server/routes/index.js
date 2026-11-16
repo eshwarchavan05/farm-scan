@@ -5,9 +5,24 @@ const { askDoctor } = require('../controllers/doctorController');
 const { getCurrentWeather, getForecast } = require('../controllers/weatherController');
 
 const router = express.Router();
-const upload = multer({ dest: 'uploads/' });
+// leaf photos only, and nothing huge - the ML service resizes to 224px anyway
+const upload = multer({
+  dest: 'uploads/',
+  limits: { fileSize: 8 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (/^image\/(jpeg|png|webp)$/.test(file.mimetype)) return cb(null, true);
+    cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'image'));
+  },
+});
 
-router.post('/scan', upload.single('image'), scanCrop);
+const singleImage = (req, res, next) => upload.single('image')(req, res, (err) => {
+  if (!err) return next();
+  if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Image is too large (max 8 MB).' });
+  if (err instanceof multer.MulterError) return res.status(400).json({ error: 'Please upload a JPG, PNG or WebP image.' });
+  next(err);
+});
+
+router.post('/scan', singleImage, scanCrop);
 router.get('/scan/health', mlHealth);
 
 // Crop Doctor route
