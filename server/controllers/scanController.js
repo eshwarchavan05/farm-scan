@@ -1,4 +1,5 @@
 const axios = require('axios');
+const mongoose = require('mongoose');
 const Scan = require('../models/Scan');
 const FormData = require('form-data');
 const fs = require('fs');
@@ -27,7 +28,9 @@ const scanCrop = async (req, res) => {
     });
     const prediction = mlResponse.data;
 
-    try {
+    // without a DB connection mongoose buffers the save for 10s before failing,
+    // which made every scan slow when MongoDB isn't configured
+    if (mongoose.connection.readyState === 1) try {
       const scan = new Scan({
         cropType,
         disease: prediction.disease,
