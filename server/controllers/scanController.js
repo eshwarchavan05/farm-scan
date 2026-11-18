@@ -76,4 +76,20 @@ const mlHealth = async (_req, res) => {
   }
 };
 
-module.exports = { scanCrop, mlHealth };
+// latest diagnoses, newest first (?limit=20, max 100)
+const recentScans = async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.json({ scans: [], note: 'History is unavailable because MongoDB is not connected.' });
+  }
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const filter = req.query.crop ? { cropType: String(req.query.crop) } : {};
+    const scans = await Scan.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
+    return res.json({ scans });
+  } catch (err) {
+    console.error('History error:', err.message);
+    return res.status(500).json({ error: 'Could not load scan history.' });
+  }
+};
+
+module.exports = { scanCrop, mlHealth, recentScans };

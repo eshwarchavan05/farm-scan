@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { scanCrop, mlHealth } = require('../controllers/scanController');
+const { scanCrop, mlHealth, recentScans } = require('../controllers/scanController');
 const { askDoctor } = require('../controllers/doctorController');
 const { getCurrentWeather, getForecast } = require('../controllers/weatherController');
 
@@ -24,6 +24,7 @@ const singleImage = (req, res, next) => upload.single('image')(req, res, (err) =
 
 router.post('/scan', singleImage, scanCrop);
 router.get('/scan/health', mlHealth);
+router.get('/scans', recentScans);
 
 // Crop Doctor route
 router.post('/doctor', askDoctor);
