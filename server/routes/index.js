@@ -3,6 +3,7 @@ const multer = require('multer');
 const { scanCrop, mlHealth, recentScans } = require('../controllers/scanController');
 const { askDoctor } = require('../controllers/doctorController');
 const { getCurrentWeather, getForecast } = require('../controllers/weatherController');
+const rateLimit = require('../middleware/rateLimit');
 
 const router = express.Router();
 // leaf photos only, and nothing huge - the ML service resizes to 224px anyway
@@ -22,12 +23,15 @@ const singleImage = (req, res, next) => upload.single('image')(req, res, (err) =
   next(err);
 });
 
-router.post('/scan', singleImage, scanCrop);
+const scanLimit = rateLimit({ windowMs: 60 * 1000, max: 10, message: 'Too many scans - please wait a minute.' });
+const doctorLimit = rateLimit({ windowMs: 60 * 1000, max: 15, message: 'Too many questions - please wait a minute.' });
+
+router.post('/scan', scanLimit, singleImage, scanCrop);
 router.get('/scan/health', mlHealth);
 router.get('/scans', recentScans);
 
 // Crop Doctor route
-router.post('/doctor', askDoctor);
+router.post('/doctor', doctorLimit, askDoctor);
 
 // Weather routes
 router.get('/weather/current', getCurrentWeather);
