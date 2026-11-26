@@ -24,8 +24,12 @@ if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 // API Routes
 app.use('/api', routes);
 
-// Health check
-app.get('/health', (req, res) => res.json({ status: 'FarmScan backend running ✅' }));
+// Health check - also says whether history (MongoDB) is available
+app.get('/health', (req, res) => res.json({
+  status: 'FarmScan backend running ✅',
+  db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  uptime: Math.round(process.uptime()),
+}));
 
 // Serve React frontend in production
 if (process.env.NODE_ENV === 'production') {
