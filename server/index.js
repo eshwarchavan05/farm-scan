@@ -10,8 +10,10 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
+// CLIENT_ORIGIN="https://a.app,https://b.app" locks the API to known frontends; unset = open (dev)
+const allowedOrigins = (process.env.CLIENT_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
-  origin: '*',
+  origin: allowedOrigins.length ? allowedOrigins : '*',
   credentials: false
 }));
 app.use(express.json({ limit: '10mb' }));
