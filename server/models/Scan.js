@@ -11,4 +11,8 @@ const scanSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+// history endpoint sorts by date, optionally per crop
+scanSchema.index({ createdAt: -1 });
+scanSchema.index({ cropType: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Scan', scanSchema);
