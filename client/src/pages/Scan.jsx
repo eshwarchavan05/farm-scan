@@ -30,8 +30,17 @@ const Scan = () => {
     }
   }, []);
 
+  // match the server's limits so the farmer finds out before uploading
+  const onDropRejected = useCallback((rejections) => {
+    const code = rejections[0]?.errors[0]?.code;
+    setError(code === 'file-too-large'
+      ? 'Photo is too large - please use one under 8 MB.'
+      : 'Please choose a JPG, PNG or WebP photo.');
+  }, []);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop, accept: { 'image/*': [] }, maxFiles: 1, maxSize: 10 * 1024 * 1024,
+    onDrop, onDropRejected, maxFiles: 1, maxSize: 8 * 1024 * 1024,
+    accept: { 'image/jpeg': [], 'image/png': [], 'image/webp': [] },
   });
 
   const handleScan = async () => {
