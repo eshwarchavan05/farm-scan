@@ -4,6 +4,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLang } from '../i18n/LangContext';
 import BASE_URL from '../api';
+import RecentScans from '../components/RecentScans';
 
 const CROPS = ['Tomato', 'Potato', 'Corn', 'Apple', 'Grape', 'Pepper', 'Strawberry', 'Peach', 'Cherry', 'Orange', 'Squash'];
 const SEVERITY_COLOR = { High: '#EF4444', Medium: '#F97316', Low: '#22C55E' };
@@ -345,6 +346,7 @@ const Scan = () => {
           </div>
         </motion.div>
       </div>
+      <RecentScans refreshKey={result} />
     </div>
   );
 };
