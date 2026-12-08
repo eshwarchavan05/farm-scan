@@ -183,6 +183,22 @@ Tomato (10), Potato (3), Corn/Maize (4), Apple (4), Grape (4), Pepper (2), Straw
 
 ---
 
+## 📡 API
+
+| Method | Route | Notes |
+|---|---|---|
+| POST | `/api/scan` | multipart `image` (JPG/PNG/WebP, ≤ 8 MB) + `crop`; 10 req/min per IP |
+| GET | `/api/scans?limit=&crop=` | recent diagnoses (empty when MongoDB isn't configured) |
+| GET | `/api/scan/health` | backend + ML service status |
+| POST | `/api/doctor` | `{ question, lang: en\|hi\|kn }`, ≤ 1000 chars; 15 req/min per IP |
+| GET | `/api/weather/current?lat=&lon=` | validated coordinates |
+| GET | `/api/weather/forecast?lat=&lon=` | |
+| GET | `/health` | uptime and MongoDB status |
+
+Set `CLIENT_ORIGIN` in production to restrict CORS to your frontend.
+
+---
+
 ## 🔑 API Keys Summary
 
 | Service | Purpose | Free Tier |
